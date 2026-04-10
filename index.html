@@ -1,112 +1,6 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-
-
-<script>
-    (function() {
-        const BLOCK_ID = "int-27347";
-        let adController = null;
-        let adShown = false;
-        
-        function showAd() {
-            if (adShown) return;
-            if (!adController) {
-                try {
-                    adController = window.Adsgram.init({ blockId: BLOCK_ID });
-                } catch(e) {
-                    console.error("Adsgram init error:", e);
-                    return;
-                }
-            }
-            adShown = true;
-            adController.show()
-                .then(() => {
-                    // কিছু করবেন না - কোনো মেসেজ দেখাবে না
-                })
-                .catch((err) => {
-                    console.error("Ad error:", err);
-                    adShown = false;
-                });
-        }
-        
-        function showPopupAndAd() {
-            const popup = document.createElement('div');
-            popup.innerText = '⚠️ আপনাকে ১০ সেকেন্ডের একটি অ্যাড দেখানো হবে ⚠️';
-            popup.style.position = 'fixed';
-            popup.style.top = '20px';
-            popup.style.left = '50%';
-            popup.style.transform = 'translateX(-50%)';
-            popup.style.backgroundColor = '#1e293b';
-            popup.style.color = 'white';
-            popup.style.padding = '12px 24px';
-            popup.style.borderRadius = '40px';
-            popup.style.fontSize = '14px';
-            popup.style.fontWeight = 'bold';
-            popup.style.fontFamily = 'system-ui, sans-serif';
-            popup.style.boxShadow = '0 10px 25px rgba(0,0,0,0.2)';
-            popup.style.zIndex = '99999';
-            popup.style.textAlign = 'center';
-            popup.style.backdropFilter = 'blur(4px)';
-            popup.style.border = '1px solid rgba(255,255,255,0.2)';
-            document.body.appendChild(popup);
-            
-            setTimeout(() => {
-                if (popup && popup.remove) popup.remove();
-                showAd();
-            }, 500);
-        }
-        
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', () => {
-                setTimeout(showPopupAndAd, 5000);
-            });
-        } else {
-            setTimeout(showPopupAndAd, 5000);
-        }
-    })();
-</script>
-
-
-
-
-    
-<!-- এইটা Head ট্যাগে বসান -->
-<script>
-(function() {
-    const blockId = "int-25412";
-    
-    // গ্লোবাল ফাংশন হিসেবে ডিফাইন করছি যাতে পরে কল করা যায়
-    window.showAdsgramAd = function(callback) {
-        setTimeout(() => {
-            if (typeof Adsgram === 'undefined') {
-                console.log('Adsgram SDK লোড হয়নি');
-                // SDK লোড না হলে সরাসরি কলব্যাক কল করব
-                if (callback) callback(true);
-                return;
-            }
-            
-            Adsgram.init({ blockId }).show()
-                .then(() => {
-                    // সাফল্য - এখানে রিওয়ার্ড দিন
-                    console.log('✅ অ্যাড দেখানো হয়েছে');
-                    localStorage.setItem('adWatched', Date.now());
-                    if (callback) callback(true);
-                })
-                .catch(error => {
-                    console.log('⛔ অ্যাড এরর:', error.description);
-                    // এরর হলেও কলব্যাক কল করব (false পাঠাব)
-                    if (callback) callback(false);
-                });
-        }, 1000); // ১ সেকেন্ড delay
-    };
-})();
-</script>
-<script src="https://sad.adsgram.ai/js/sad.min.js" async></script>
-<script src="https://telegram.org/js/telegram-web-app.js" async></script>
-
-  
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewfit=cover">
     <title>MovieFlex</title>
@@ -116,6 +10,9 @@
     
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- AdsGram SDK (শুধু ম্যানুয়াল কলের জন্য) -->
+    <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
     
     <!-- ============================================
         কনফিগারেশন সেকশন - এখানে সব সেটিংস পরিবর্তন করবেন
@@ -128,66 +25,20 @@
         };
 
         // ========== টপ বার মেসেজ ==========
-        const TOP_BAR_MESSAGE = "🎬 আমাদের সাইটে সকল নতুন মুভি 📺 এবং নাটক দেখতে পারবেন। বিনিময়ে আপনাকে ১০ সেকেন্ডের একটি ছোট্ট এড দেখতে হবে ধন্যবাদ 🙂";
+        const TOP_BAR_MESSAGE = "🎬 আমাদের সাইটে সকল নতুন মুভি 📺 এবং নাটক দেখতে পারবেন। ধন্যবাদ 🙂";
 
         // ========== টেলিগ্রাম চ্যানেল সেটিংস ==========
         const TELEGRAM_CONFIG = {
             enabled: true,
             channelLink: "https://t.me/+FPnVaHrhRbY3NjI9",
-            redirectAfterAd: true,
             message: "🎉 Join our Telegram channel for latest movies!"
         };
 
-        // ========== এড সেটিংস ==========
-        const AD_CONFIG = {
-            duration: 10,
-            redirectDelay: 2,
-            defaultAdLink: "https://omg10.com/4/9717825",
-            adMessage: "📺 Ad is playing... You'll be redirected back in 10 seconds."
+        // ========== AdsGram সেটিংস (শুধু ম্যানুয়াল) ==========
+        const ADSGRAM_CONFIG = {
+            blockId: "int-27347",  // আপনার blockId বসান
+            rewardMessage: "🎉 আপনি ১০ সেকেন্ডের এড দেখেছেন! এখন মুভি দেখতে পারবেন।"
         };
-
-        // ========== ক্যাটাগরি অনুযায়ী এড লিংক ==========
-        const CATEGORY_AD_LINKS = {
-            hindi: "https://omg10.com/4/9429975",
-            bangla: "https://omg10.com/4/9446627",
-            indian: "https://omg10.com/4/9717825",
-            funny: "https://omg10.com/4/9446627",
-            action: "https://omg10.com/4/9429975",
-            natok: "https://omg10.com/4/9446627",
-            all: "https://omg10.com/4/9717825"
-        };
-
-        // ========== মুভি স্পেসিফিক এড লিংক ==========
-        const MOVIE_SPECIFIC_AD_LINKS = {
-            1: "https://omg10.com/4/9446627",
-            2: "https://omg10.com/4/9429975",
-            3: "https://omg10.com/4/9446627",
-            4: "https://omg10.com/4/9717825",
-            5: "https://omg10.com/4/9429975",
-            6: "https://omg10.com/4/9717825",
-            7: "https://omg10.com/4/9446627",
-            8: "https://omg10.com/4/9429975",
-            9: "https://omg10.com/4/9446627",
-            10: "https://omg10.com/4/9717825",
-            11: "https://omg10.com/4/9446627",
-            12: "https://omg10.com/4/9429975",
-            13: "https://omg10.com/4/9717825",
-            14: "https://omg10.com/4/9429975",
-            15: "https://omg10.com/4/9446627",
-            101: "https://omg10.com/4/9717825",
-            102: "https://omg10.com/4/9446627",
-            103: "https://omg10.com/4/9429975",
-            104: "https://omg10.com/4/9717825",
-            105: "https://omg10.com/4/9429975",
-            106: "https://omg10.com/4/9446627",
-            107: "https://omg10.com/4/9717825",
-            108: "https://omg10.com/4/9429975",
-            109: "https://omg10.com/4/9446627",
-            110: "https://omg10.com/4/9717825",
-        };
-
-        // ========== ট্রেন্ডিং মুভির এড লিংক ==========
-        const TRENDING_AD_LINK = "https://omg10.com/4/9717825";
 
         // ========== ট্রেন্ডিং মুভির ডাটা ==========
         const TRENDING_MOVIE = {
@@ -365,7 +216,7 @@
             },
              
             { 
-                id: 03, 
+                id: 8, 
                 code: "40001",
                 title: "Hindi Dubbed Anime Series", 
                 year: "2024", 
@@ -379,7 +230,7 @@
             },
             
             { 
-                id: 04, 
+                id: 9, 
                 code: "40002",
                 title: "Tomo-chan wa Onnanoko!", 
                 year: "2024", 
@@ -451,10 +302,10 @@
             
             // ========== Natok ==========
           
-          { 
+            { 
                 id: 100, 
                 code: "60001",
-                title: "Welcome to Bachelor Point Season 5,", 
+                title: "Welcome to Bachelor Point Season 5", 
                 year: "2026", 
                 rating: "8.7", 
                 quality: "4K", 
@@ -464,7 +315,6 @@
                 liveUrl: "https://omg10.com/4/9717825",
                 description: "Eagle Team's new drama - Islamic Biye" 
             },
-          
           
             { 
                 id: 101, 
@@ -658,6 +508,8 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
         }
 
         .logo {
@@ -834,10 +686,10 @@
         }
 
         @keyframes threeColorGlow {
-            0% { box-shadow: 0 0 10px #ff0000; }
-            33% { box-shadow: 0 0 10px #0000ff; }
-            66% { box-shadow: 0 0 10px #ffff00; }
-            100% { box-shadow: 0 0 10px #ff0000; }
+            0% { box-shadow: 0 0 5px #ff0000; }
+            33% { box-shadow: 0 0 5px #0000ff; }
+            66% { box-shadow: 0 0 5px #ffff00; }
+            100% { box-shadow: 0 0 5px #ff0000; }
         }
 
         /* Trending Banner */
@@ -881,6 +733,7 @@
             display: flex;
             align-items: center;
             gap: 15px;
+            flex-wrap: wrap;
         }
 
         .trending-title {
@@ -1312,142 +1165,52 @@
         .telegram-close:hover {
             color: #0088cc;
         }
-
-        /* Ad Modal */
-        .ad-modal {
+        
+        /* Ad Loading Modal */
+        .ad-loading-modal {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0,0,0,0.9);
+            background: rgba(0,0,0,0.8);
             backdrop-filter: blur(10px);
             display: flex;
             align-items: center;
             justify-content: center;
-            z-index: 2000;
+            z-index: 4000;
             opacity: 0;
             visibility: hidden;
             transition: 0.3s;
         }
-
-        .ad-modal.show {
+        
+        .ad-loading-modal.show {
             opacity: 1;
             visibility: visible;
         }
-
-        .ad-modal-content {
+        
+        .ad-loading-content {
             background: white;
             border-radius: 40px;
             padding: 40px;
-            max-width: 500px;
-            width: 90%;
             text-align: center;
-            transform: scale(0.8);
-            transition: 0.3s;
-            border: 4px solid transparent;
-            animation: threeColorBorder 2s infinite;
+            max-width: 300px;
+            width: 90%;
         }
-
-        .ad-modal.show .ad-modal-content { transform: scale(1); }
-
-        .ad-timer-circle {
-            width: 120px;
-            height: 120px;
-            margin: 0 auto 25px;
-            position: relative;
+        
+        .ad-loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #ff0000;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
         }
-
-        .ad-timer-svg {
-            width: 100%;
-            height: 100%;
-            transform: rotate(-90deg);
-        }
-
-        .ad-timer-svg circle {
-            fill: none;
-            stroke-width: 8;
-            stroke-linecap: round;
-        }
-
-        .ad-timer-bg { stroke: #e0e0e0; }
-
-        .ad-timer-progress {
-            stroke: #ff0000;
-            stroke-dasharray: 314;
-            stroke-dashoffset: 0;
-            transition: stroke-dashoffset 1s linear;
-            animation: progressColor 3s infinite;
-        }
-
-        @keyframes progressColor {
-            0% { stroke: #ff0000; }
-            33% { stroke: #0000ff; }
-            66% { stroke: #ffff00; }
-            100% { stroke: #ff0000; }
-        }
-
-        .ad-timer-text {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            font-size: 48px;
-            font-weight: 800;
-            color: #ff0000;
-            animation: textColor 3s infinite;
-        }
-
-        @keyframes textColor {
-            0% { color: #ff0000; }
-            33% { color: #0000ff; }
-            66% { color: #ffff00; }
-            100% { color: #ff0000; }
-        }
-
-        .ad-message {
-            color: #666;
-            margin-bottom: 20px;
-            font-size: 16px;
-        }
-
-        .ad-warning {
-            background: #fee2e2;
-            color: #dc2626;
-            padding: 12px;
-            border-radius: 50px;
-            margin: 15px 0;
-            font-size: 14px;
-            display: none;
-            border: 2px solid transparent;
-            animation: threeColorBorder 1s infinite;
-        }
-
-        .ad-warning.show { display: block; }
-
-        .ad-skip-btn {
-            background: linear-gradient(135deg, #ff0000, #0000ff, #ffff00);
-            color: white;
-            border: none;
-            padding: 15px 40px;
-            border-radius: 50px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: 0.3s;
-            margin-top: 20px;
-            opacity: 0.5;
-            pointer-events: none;
-        }
-
-        .ad-skip-btn.active {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        .ad-skip-btn.active:hover {
-            transform: scale(1.05);
-            box-shadow: 0 0 20px #ff0000;
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
     </style>
 </head>
@@ -1455,7 +1218,7 @@
     <!-- Top running bar -->
     <div class="top-bar">
         <div class="top-bar-content">
-            <i class="fas fa-film"></i> Watch all movies for free. Just watch a short 10-second ad. <i class="fas fa-clock"></i> 10 seconds <i class="fas fa-play"></i>
+            <i class="fas fa-film"></i> Watch all movies for free. Enjoy unlimited entertainment! <i class="fas fa-play"></i>
         </div>
     </div>
 
@@ -1544,34 +1307,13 @@
             <div class="telegram-close" onclick="closeTelegramModal()">Maybe Later</div>
         </div>
     </div>
-
-    <!-- Ad Modal -->
-    <div class="ad-modal" id="adModal">
-        <div class="ad-modal-content">
-            <div class="ad-timer-circle">
-                <svg class="ad-timer-svg" viewBox="0 0 120 120">
-                    <circle class="ad-timer-bg" cx="60" cy="60" r="50"></circle>
-                    <circle class="ad-timer-progress" id="adProgress" cx="60" cy="60" r="50" stroke-dasharray="314" stroke-dashoffset="0"></circle>
-                </svg>
-                <div class="ad-timer-text" id="adTimer">10</div>
-            </div>
-            
-            <h3 style="font-size: 28px; font-weight: 800; margin-bottom: 15px; background: linear-gradient(135deg, #ff0000, #0000ff, #ffff00); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
-                <i class="fas fa-ad"></i> Advertisement
-            </h3>
-            
-            <p class="ad-message" id="adMessage">
-                Please watch the ad to continue...
-            </p>
-            
-            <div class="ad-warning" id="adWarning">
-                <i class="fas fa-exclamation-triangle"></i>
-                Warning: If you go back, you'll have to watch the ad again!
-            </div>
-            
-            <button class="ad-skip-btn" id="skipAdBtn" onclick="skipAd()">
-                <i class="fas fa-forward"></i> Skip Ad (after 10 seconds)
-            </button>
+    
+    <!-- Ad Loading Modal -->
+    <div class="ad-loading-modal" id="adLoadingModal">
+        <div class="ad-loading-content">
+            <div class="ad-loading-spinner"></div>
+            <h3 style="margin-bottom: 10px;">Loading Ad...</h3>
+            <p>Please wait while we load the advertisement</p>
         </div>
     </div>
 
@@ -1622,6 +1364,53 @@
 
         function isYouTubeUrl(url) {
             return url && (url.includes('youtube.com') || url.includes('youtu.be'));
+        }
+
+        // ============================================
+        // AdsGram Functions (শুধু ম্যানুয়াল)
+        // ============================================
+        let adController = null;
+        
+        function initAdsGram() {
+            try {
+                if (typeof window.Adsgram !== 'undefined') {
+                    adController = window.Adsgram.init({ blockId: ADSGRAM_CONFIG.blockId });
+                    console.log('✅ AdsGram initialized successfully');
+                } else {
+                    console.log('⚠️ AdsGram SDK not loaded yet, retrying...');
+                    setTimeout(initAdsGram, 1000);
+                }
+            } catch(e) {
+                console.error('❌ AdsGram init error:', e);
+            }
+        }
+        
+        function showAdAndThen(callback) {
+            const modal = document.getElementById('adLoadingModal');
+            modal.classList.add('show');
+            
+            if (!adController) {
+                try {
+                    adController = window.Adsgram.init({ blockId: ADSGRAM_CONFIG.blockId });
+                } catch(e) {
+                    console.error('Adsgram init error:', e);
+                    modal.classList.remove('show');
+                    if (callback) callback(true);
+                    return;
+                }
+            }
+            
+            adController.show()
+                .then(() => {
+                    console.log('✅ Ad completed successfully');
+                    modal.classList.remove('show');
+                    if (callback) callback(true);
+                })
+                .catch((err) => {
+                    console.error('❌ Ad error:', err);
+                    modal.classList.remove('show');
+                    if (callback) callback(true);
+                });
         }
 
         // ============================================
@@ -1818,11 +1607,7 @@
         // ============================================
         let currentCategory = 'all';
         let selectedMovie = null;
-        let adTimer = null;
-        let redirectTimer = null;
-        let timeLeft = AD_CONFIG.duration;
-        let canSkip = false;
-        let adWindow = null;
+        let pendingMovie = null;
 
         // Apply site configuration
         document.getElementById('siteName').textContent = SITE_CONFIG.siteName;
@@ -1833,24 +1618,17 @@
         }
 
         document.querySelector('.top-bar-content').innerHTML = `
-            <i class="fas fa-film"></i> ${TOP_BAR_MESSAGE} <i class="fas fa-clock"></i> ${AD_CONFIG.duration} seconds <i class="fas fa-play"></i>
+            <i class="fas fa-film"></i> ${TOP_BAR_MESSAGE} <i class="fas fa-play"></i>
         `;
 
         document.getElementById('trendingImage').src = TRENDING_MOVIE.thumbnail;
         document.getElementById('trendingTitle').textContent = TRENDING_MOVIE.title;
 
-        function getAdLinkForMovie(movie) {
-            if (movie.id && MOVIE_SPECIFIC_AD_LINKS[movie.id]) return MOVIE_SPECIFIC_AD_LINKS[movie.id];
-            if (movie.category && CATEGORY_AD_LINKS[movie.category]) return CATEGORY_AD_LINKS[movie.category];
-            if (movie.id === "trending") return TRENDING_AD_LINK;
-            return AD_CONFIG.defaultAdLink;
-        }
-
         window.onload = function() {
             loadMovies('all');
-            setupBackButtonProtection();
             setupSearch();
             updateLikeButtons();
+            initAdsGram();  // AdsGram initialize (শুধু বাটনের জন্য)
         };
 
         function loadMovies(category = 'all') {
@@ -1864,7 +1642,7 @@
                     hindi: 'Hindi Movies',
                     bangla: 'Bangla Movies',
                     indian: 'Indian Movies',
-                    funny: 'funny',
+                    anime: 'Funny',
                     action: 'Action Movies',
                     natok: 'Drama'
                 };
@@ -1887,79 +1665,11 @@
             selectedMovie = movieId === "trending" ? TRENDING_MOVIE : MOVIES.find(m => m.id === movieId);
             if (!selectedMovie) return;
             
-            timeLeft = AD_CONFIG.duration;
-            
-            if (typeof showAdsgramAd === 'function') {
-                showAdsgramAd(function(success) {
-                    showOldAdSystem();
-                });
-            } else {
-                showOldAdSystem();
-            }
-        }
-
-        function showOldAdSystem() {
-            const modal = document.getElementById('adModal');
-            const timerSpan = document.getElementById('adTimer');
-            const progressCircle = document.getElementById('adProgress');
-            const skipBtn = document.getElementById('skipAdBtn');
-            const adMessage = document.getElementById('adMessage');
-            
-            adMessage.innerHTML = `Redirecting to ad in ${AD_CONFIG.redirectDelay} seconds...`;
-            
-            timeLeft = AD_CONFIG.duration;
-            canSkip = false;
-            timerSpan.textContent = timeLeft;
-            progressCircle.style.strokeDashoffset = '314';
-            skipBtn.classList.remove('active');
-            
-            modal.classList.add('show');
-            
-            redirectTimer = setTimeout(redirectToAd, AD_CONFIG.redirectDelay * 1000);
-            startAdTimer();
-        }
-
-        function startAdTimer() {
-            const timerSpan = document.getElementById('adTimer');
-            const progressCircle = document.getElementById('adProgress');
-            const skipBtn = document.getElementById('skipAdBtn');
-            const circumference = 314;
-            
-            if (adTimer) clearInterval(adTimer);
-            
-            adTimer = setInterval(() => {
-                timeLeft--;
-                timerSpan.textContent = timeLeft;
-                const progress = (AD_CONFIG.duration - timeLeft) / AD_CONFIG.duration * circumference;
-                progressCircle.style.strokeDashoffset = circumference - progress;
-                
-                if (timeLeft <= 0) {
-                    clearInterval(adTimer);
-                    canSkip = true;
-                    skipBtn.classList.add('active');
-                    skipBtn.innerHTML = '<i class="fas fa-check"></i> Skip Ad';
-                }
-            }, 1000);
-        }
-
-        function redirectToAd() {
-            let adLink = getAdLinkForMovie(selectedMovie);
-            adWindow = window.open(adLink, '_blank');
-            document.getElementById('adMessage').innerHTML = AD_CONFIG.adMessage;
-        }
-
-        function skipAd() {
-            if (canSkip) {
-                clearTimeout(redirectTimer);
-                clearInterval(adTimer);
-                if (adWindow && !adWindow.closed) adWindow.close();
-                closeAdModal();
+            // বাটনে ক্লিক করলে AdsGram এর এড দেখাবে
+            showAdAndThen(function(success) {
+                // এড শেষ হলে প্লেয়ার খুলবে
                 openPlayer();
-            }
-        }
-
-        function closeAdModal() {
-            document.getElementById('adModal').classList.remove('show');
+            });
         }
 
         function openPlayer() {
@@ -2013,46 +1723,21 @@
             const playerSection = document.getElementById('playerSection');
             const videoContainer = document.getElementById('videoContainer');
             
+            // ভিডিও স্টপ করুন
+            const iframe = videoContainer.querySelector('iframe');
+            if (iframe) {
+                iframe.src = '';
+            }
+            
+            const video = videoContainer.querySelector('video');
+            if (video) {
+                video.pause();
+                video.src = '';
+            }
+            
             videoContainer.innerHTML = '';
             playerSection.classList.remove('active');
         }
-
-        function setupBackButtonProtection() {
-            for(let i = 0; i < 3; i++) history.pushState(null, null, location.href);
-            
-            window.addEventListener('popstate', function() {
-                const modal = document.getElementById('adModal');
-                if (modal.classList.contains('show')) {
-                    document.getElementById('adWarning').classList.add('show');
-                    alert(`⚠️ Warning: If you go back, you'll have to watch the ${AD_CONFIG.duration}-second ad again!`);
-                    
-                    clearTimeout(redirectTimer);
-                    clearInterval(adTimer);
-                    if (adWindow && !adWindow.closed) adWindow.close();
-                    
-                    modal.classList.remove('show');
-                    setTimeout(showOldAdSystem, 500);
-                    return;
-                }
-                
-                const EXIT_MESSAGE = "⚠️ Are you sure you want to leave this page?";
-                if (confirm(EXIT_MESSAGE)) {
-                    // exit
-                } else {
-                    for(let i = 0; i < 3; i++) history.pushState(null, null, location.href);
-                }
-            });
-            
-            setInterval(() => history.pushState(null, null, location.href), 2000);
-        }
-
-        setInterval(function() {
-            if (adWindow && adWindow.closed === false && timeLeft <= 0) {
-                adWindow.close();
-                closeAdModal();
-                openPlayer();
-            }
-        }, 1000);
     </script>
 </body>
 </html>
